@@ -1,8 +1,18 @@
-// One Image: A Friendly Robot Trying to Bake Bread - image entry for make.fun. Copies entry.png to the output directory.
-import { copyFileSync, mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-const here = dirname(fileURLToPath(import.meta.url));
-const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(dir, { recursive: true });
-copyFileSync(join(here, "entry.png"), join(dir, "entry.png"));
+
+const entryFolder = dirname(fileURLToPath(import.meta.url));
+const pictureToShip = resolve(entryFolder, "entry.png");
+const targetFolder = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const shippedPicture = resolve(targetFolder, "entry.png");
+
+if (!existsSync(pictureToShip)) {
+  throw new Error(`Cannot find robot baking picture at ${pictureToShip}`);
+}
+
+mkdirSync(targetFolder, { recursive: true });
+copyFileSync(pictureToShip, shippedPicture);
+
+const copiedSize = statSync(shippedPicture).size;
+console.log(`Robot baking picture copied to ${shippedPicture} (${copiedSize} bytes)`);
